@@ -39,16 +39,19 @@ class SimClock {
   /** Advance the clock. dt is in real seconds. */
   advance(dt: number): void {
     if (!this.playing) return;
+    if (!Number.isFinite(dt) || dt <= 0) return;
     // Base: 1 simulated minute per real second at 1x.
     this.tMin += dt * this.speed;
+    let reachedEnd = false;
     if (this.tMin >= SIM_END_MIN) {
       this.tMin = SIM_END_MIN;
       this.playing = false;
+      reachedEnd = true;
     }
     if (this.tMin < SIM_START_MIN) this.tMin = SIM_START_MIN;
 
     this.throttleAcc += dt;
-    if (this.throttleAcc >= this.throttleInterval) {
+    if (reachedEnd || this.throttleAcc >= this.throttleInterval) {
       this.throttleAcc = 0;
       this.emit();
     }
